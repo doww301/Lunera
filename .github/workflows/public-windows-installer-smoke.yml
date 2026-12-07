@@ -1,0 +1,30 @@
+# Test harness only. No product source, provider key or customer license is uploaded.
+name: Windows x64 installer check
+on: workflow_dispatch
+permissions: {}
+concurrency:
+  group: lunera-public-windows-check
+  cancel-in-progress: false
+jobs:
+  installer:
+    if: github.event.repository.visibility == 'public'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      LUNERA_REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
+      LUNERA_EXPECTED_DISPLAY_VERSION: '1.1'
+      LUNERA_ASSET_URL: https://github.com/doww301/Lunera/releases/download/v1.1.0/Lunera-1.1.0-Windows-x64.zip
+      LUNERA_ZIP_SHA256: 1b99ef1d5040270a23163ea6a350151a0aab8580da754b55e8ccd8de22f0d412
+      LUNERA_SETUP_SHA256: bde1834c4cb65c3b2fe386f538caa6ebe1f64cb5226f2f8e8bfac527c025fede
+      LUNERA_ASAR_SHA256: 0ec5333019a8231ab3df60c18f79307c64be02bfefd4bd2fd1ed25454fee6462
+      LUNERA_FFMPEG_SHA256: a6eb89f579360e967779b253bd5a7fa09c970e1d738250bf6169ba5e892334af
+    steps:
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP 'LuneraPublicInstallerSmoke'
+          $zip=Join-Path $env:RUNNER_TEMP 'lunera-qa.zip'
+          Invoke-WebRequest 'https://github.com/doww301/Lunera/releases/download/v1.1.0/Lunera-1.1.0-Windows-Public-QA-Harness.zip' -OutFile $zip
+          if((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower() -ne '61af9e6a4b2bbbf99729781c5916f229637651e4ea227e2f89ddecdcd6ecb9f5'){throw 'QA harness hash differs'}
+          Expand-Archive -LiteralPath $zip -DestinationPath $root
+          & (Join-Path $root 'smoke.ps1')
