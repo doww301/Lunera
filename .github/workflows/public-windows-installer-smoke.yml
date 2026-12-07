@@ -12,11 +12,12 @@ jobs:
     timeout-minutes: 15
     env:
       LUNERA_REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
-      LUNERA_EXPECTED_DISPLAY_VERSION: '1.1'
-      LUNERA_ASSET_URL: https://github.com/doww301/Lunera/releases/download/v1.1.0/Lunera-1.1.0-Windows-x64.zip
-      LUNERA_ZIP_SHA256: 1b99ef1d5040270a23163ea6a350151a0aab8580da754b55e8ccd8de22f0d412
-      LUNERA_SETUP_SHA256: bde1834c4cb65c3b2fe386f538caa6ebe1f64cb5226f2f8e8bfac527c025fede
-      LUNERA_ASAR_SHA256: 0ec5333019a8231ab3df60c18f79307c64be02bfefd4bd2fd1ed25454fee6462
+      LUNERA_EXPECTED_DISPLAY_VERSION: '1.1.1'
+      LUNERA_EXPECTED_BUILD_NUMBER: '11016'
+      LUNERA_ASSET_URL: https://github.com/doww301/Lunera/releases/download/v1.1.1/Lunera-1.1.1-Windows-x64.zip
+      LUNERA_ZIP_SHA256: 265fc138fd1febae4cf512d72b33f721c56a496317bb50f016ca58d7c46cfaf0
+      LUNERA_SETUP_SHA256: 9ce4b05168201a9fcaf8d527ca73d68a7c686c6b94c5d663674db8b5f9efccd2
+      LUNERA_ASAR_SHA256: 861461b82e01aa52cd0acae7dea42b1e8950aa804eef123bc49f8ba0793fe3bd
       LUNERA_FFMPEG_SHA256: a6eb89f579360e967779b253bd5a7fa09c970e1d738250bf6169ba5e892334af
     steps:
       - shell: pwsh
@@ -24,7 +25,7 @@ jobs:
           $ErrorActionPreference='Stop'
           $root=Join-Path $env:RUNNER_TEMP 'LuneraPublicInstallerSmoke'
           $zip=Join-Path $env:RUNNER_TEMP 'lunera-qa.zip'
-          Invoke-WebRequest 'https://github.com/doww301/Lunera/releases/download/v1.1.0/Lunera-1.1.0-Windows-Public-QA-Harness.zip' -OutFile $zip
-          if((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower() -ne '61af9e6a4b2bbbf99729781c5916f229637651e4ea227e2f89ddecdcd6ecb9f5'){throw 'QA harness hash differs'}
+          Invoke-WebRequest 'https://github.com/doww301/Lunera/releases/download/v1.1.1/Lunera-1.1.1-Windows-Public-QA-Harness.zip' -OutFile $zip
+          if((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower() -ne 'aff449788f8ee83d08602d280acfe25721706007d81b36958be13f0af4342507'){throw 'QA harness hash differs'}
           Expand-Archive -LiteralPath $zip -DestinationPath $root
           & (Join-Path $root 'smoke.ps1')
